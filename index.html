@@ -3488,7 +3488,13 @@ window.addEventListener('pointerdown', e => { audioUnlock(); if (e.pointerType =
   st.addEventListener('pointermove', e => { if (e.pointerId === pid) move(e); });
   const end = e => { if (e.pointerId !== pid) return; pid = null; Input.jx = Input.jy = 0; kn.style.transform = ''; };
   st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
-  const pad = (id, fn) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); fn(); });
+  // The pads act on pointerdown. preventDefault() there does not stop the click Chrome sends after a touch, which lands
+  // on whatever is under the finger after the screen changed (👆 «Μπες» → house → «Βγες στην πόλη», issue #62).
+  // Cancelling touchend on the pad itself stops that click.
+  const pad = (id, fn) => {
+    $(id).addEventListener('pointerdown', e => { e.preventDefault(); fn(); });
+    $(id).addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); });
+  };
   pad('pA', () => useAbility('a')); pad('pB', () => useAbility('b')); pad('pC', () => useAbility('c')); pad('pF', eatFood); pad('pS', useSuper); pad('pE', interact);
 })();
 function updatePads() {
