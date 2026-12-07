@@ -656,7 +656,7 @@ const I18N = {
     house: 'Το σπίτι μου', random: '🎲 Τυχαίο', out: '🚪 Βγες στην πόλη', rotate: 'Γύρισε τη συσκευή οριζόντια για να παίξεις!',
     pause: 'Παύση', sound: 'Ήχος', full: 'Πλήρης οθόνη', home: 'Πίσω στα παιχνίδια',
     padA: 'Ικανότητα 1', padB: 'Ικανότητα 2', padS: 'Σούπερ', padC: 'Ασπίδα', padF: 'Φαγητό', padE: 'Μπες',
-    langBtn: 'EN', langLabel: 'EN English' },
+    langBtn: 'EN', langLabel: 'EN English', copyright: '© 2026 BugBusterOPS. Με επιφύλαξη παντός δικαιώματος.' },
   en: { play: '▶ Play', keysShort: 'Arrows or WASD: move · 1 2: abilities · 3: shield · 4: food · Space: super · E: enter · P: pause',
     who: 'Who is playing?', del: 'Delete', delSure: 'Sure? Delete', monsters: 'Monsters ', battles: ' · Battles ', playTime: 'Play time ',
     cont: 'Continue', empty: 'Empty slot ', makeHero: 'Make a new hero', newGame: 'New game', back: '← Back',
@@ -670,7 +670,7 @@ const I18N = {
     house: 'My house', random: '🎲 Random', out: '🚪 Go out to the city', rotate: 'Turn the device sideways to play!',
     pause: 'Pause', sound: 'Sound', full: 'Full screen', home: 'Back to the games',
     padA: 'Ability 1', padB: 'Ability 2', padS: 'Super', padC: 'Shield', padF: 'Food', padE: 'Enter',
-    langBtn: 'ΕΛ', langLabel: 'ΕΛ Ελληνικά' },
+    langBtn: 'ΕΛ', langLabel: 'ΕΛ Ελληνικά', copyright: '© 2026 BugBusterOPS. All rights reserved.' },
 };
 const Lang = { pick: 'el' };
 try { Lang.pick = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'el'; } catch (e) { Lang.pick = 'el'; }
@@ -3229,7 +3229,8 @@ function showScreen(name, data) {
     card.append(logo(),
       el('p', { class: 'sub', lang: 'el', text: 'Ντύσε τον ήρωά σου, βγες στην πόλη της λίμνης και βρες τα πέντε τέρατα που κρύβονται στα στενά της. Μετά, ψάξε τη μαγική πύλη για να γυρίσεις σπίτι.' }),
       el('div', { class: 'row' }, [btn(tr('play'), () => { openSlots(); })]), settingsRow(),
-      el('p', { class: 'toastline', text: tr('keysShort') }));
+      el('p', { class: 'toastline', text: tr('keysShort') }),
+      el('p', { class: 'toastline', id: 'copyright', text: tr('copyright') })); // owner rule: BugBusterOPS in every game
   }
   if (name === 'slots') {
     card.appendChild(el('h2', { text: tr('who') }));
