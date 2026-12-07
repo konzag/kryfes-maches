@@ -28,6 +28,16 @@ test('the shell is Greek by default and nothing is written', async ({ page }) =>
   expect(problems).toEqual([]);
 });
 
+test('the title screen carries the BugBusterOPS copyright, in Greek and in English', async ({ page }, info) => {
+  // owner standing rule: the BugBusterOPS copyright in every app and game
+  const problems = await watch(page);
+  await page.goto('/');
+  await expect(page.locator('#copyright')).toHaveText('© 2026 BugBusterOPS. Με επιφύλαξη παντός δικαιώματος.');
+  await press(page, info.project.name === 'tablet', 'EN English');
+  await expect(page.locator('#copyright')).toHaveText('© 2026 BugBusterOPS. All rights reserved.');
+  expect(problems).toEqual([]);
+});
+
 test('«EN» switches menus and labels to English, is remembered, «ΕΛ» switches back; the save is untouched', async ({ page }, info) => {
   const problems = await watch(page);
   const tap = info.project.name === 'tablet';
