@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- COPYRIGHT (owner standing rule: the BugBusterOPS copyright in every app and game): the title screen has a
+  `#copyright` line under the keys, Greek or English with the EN / ΕΛ button (I18N key `copyright`). lang.spec +1
+  (x2 projects), README «Τι άλλαξε». Test-count floor 383 -> 385.
+
 - KM-TOUCH-CLICK (issue #62, acceptance KM-12, nightly 01/12 red): a finger on 👆 «Μπες» at the house door entered the
   house, then the click Chrome sends after the same tap landed on «🚪 Βγες στην πόλη» and took the hero straight back.
   The touch pads still act on `pointerdown`; each pad now also cancels its own `touchend`, which stops that follow-up
