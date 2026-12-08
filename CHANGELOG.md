@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+- KRYFES-PERF (games-hub Lighthouse phone budget, /kryfes-maches/ >= 90: 90/90 on a quiet runner, 76-87 on a loaded
+  one; budget unchanged): less main-thread work per title frame while the page opens. (1) Behind the title the main
+  canvas is drawn at the scale the town's sprites are baked at (`CS`, `canvasScale()`: `Paint.R` over the title
+  camera's zoom, never above DPR; about 1.45 instead of 2 on a phone), not finer: the sprites look the same, a title
+  frame costs about 40% less software drawing and copying; the city, the house and the ending keep the full DPR
+  (`setMode` switches it). A resize to the same size keeps the canvas's backing store. (2) Behind the title the meadow
+  (colour + marks) is painted once into an opaque picture of the view plus a margin and copied 1:1 each frame
+  (`grassTitle`; the city keeps `grassMarks` drawn directly). (3) The houses near the view are also baked between
+  frames (`bakeIdle`, `bakeNext`, `bakeBuilding`, idle callbacks), nearest first, so opening frames seldom carry a bake;
+  the frame's own bake budget is unchanged. Gameplay, the look of the city, texts and tests unchanged.
+
 - COPYRIGHT (owner standing rule: the BugBusterOPS copyright in every app and game): the title screen has a
   `#copyright` line under the keys, Greek or English with the EN / ΕΛ button (I18N key `copyright`). lang.spec +1
   (x2 projects), README «Τι άλλαξε». Test-count floor 383 -> 385.
