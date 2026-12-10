@@ -3685,9 +3685,17 @@ function watchTier(raw) {
   tierTrack(Tier.gaps, CONFIG.fakeFrameMs == null ? raw : CONFIG.fakeFrameMs, CONFIG.gfxSlowSec);
   if (tierSlow(Tier.gaps, CONFIG.gfxSlowMs, CONFIG.gfxSlowSec)) { Tier.slow = true; Tier.gaps.length = 0; saveTier(); applyTier(); }
 }
+/* The opening: for the first OPEN_MS after the page starts, the title screen draws every second animation frame (30 per
+   second): the town behind the title drifts at a crawl, nobody sees the difference, and the page stays responsive
+   while it loads (each frame is a main-thread task; Lighthouse counts them as blocking time). Never in other modes,
+   and the frame-time watch for the graphics tier does not count these frames. */
+const OPEN_MS = 3000;
+let openSkip = false;
+function opening(now) { return G.mode === 'title' && now < OPEN_MS; }
 function frame(now) {
+  if (opening(now) && (openSkip = !openSkip)) { requestAnimationFrame(frame); return; }
   const raw = now - last, dt = Math.min(.05, raw / 1000); last = now;
-  readMove(); watchFrames(raw); watchTier(raw);
+  readMove(); watchFrames(raw); if (!opening(now)) watchTier(raw);
   try {
     if (G.mode === 'title') { G.time += dt; updateLife(dt); updateSky(dt); }
     else update(dt);
