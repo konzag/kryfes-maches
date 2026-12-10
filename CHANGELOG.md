@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- KRYFES-PERF-2 (same Lighthouse budget, unchanged): for the first 3 s after the page starts, the title screen draws
+  every second animation frame (30 per second; `opening()` in `frame`). Every frame is a main-thread task that
+  Lighthouse counts as blocking time; the town behind the title drifts slowly, so the look is the same. Later frames,
+  every other mode and the graphics-tier frame-time watch (not fed during the opening) are unchanged. Local Lighthouse
+  13.6 through the real hub app, 3 runs: tablet 60-63 -> 73-86, phone 96-98 -> 98-100. Test: `tests/opening.spec.ts`.
 - KRYFES-PERF (games-hub Lighthouse phone budget, /kryfes-maches/ >= 90: 90/90 on a quiet runner, 76-87 on a loaded
   one; budget unchanged): less main-thread work per title frame while the page opens. (1) Behind the title the main
   canvas is drawn at the scale the town's sprites are baked at (`CS`, `canvasScale()`: `Paint.R` over the title
