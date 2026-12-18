@@ -13,6 +13,7 @@ test('CI has a blocking, pinned Semgrep job on ubuntu-latest', ({}, info) => {
   expect(job, 'ci.yml lost the semgrep job').not.toBe('');
   expect(job).toMatch(/runs-on: ubuntu-latest/);
   expect(job).toMatch(/pip install 'semgrep==\d+\.\d+\.\d+'/);
-  expect(job).toMatch(/semgrep --config auto --error \./);
+  expect(job).toMatch(/rules\.py verify /);
+  expect(job).toMatch(/semgrep --config "\$RUNNER_TEMP\/semgrep-rules" --metrics=off --error \./);
   expect(job).not.toMatch(/continue-on-error|\bif:/);
 });
