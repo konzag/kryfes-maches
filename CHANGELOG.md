@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- test(frametime): the frame-time gate measures 30 s per variant in 12 segments (was 10 s in 4), still interleaved
+  ABBA in the same run. With 90-180 frames the p95 rested on 5-9 values: 4 of 15 CI runs on PRs that did not touch
+  the page went red (2 on p95, 2 on the frame count). Locally, unchanged page: 10 s 1 of 5 red, 30 s 5 of 5 green
+  (frame ratio 0.87-0.96). The limits (`maxGrowth` 0.10, `minFrameRatio` 0.8, `p95MaxMs` 20), the asserts and the
+  timeouts are unchanged; the test takes about 155 s locally instead of 55 s (Chat 1 2026-12-31 20:00).
 - ci(semgrep): pin `p/default` bd8d20d6 (upstream pack changed 29/12). `.semgrep/rules.lock`: 1106fd1b… → bd8d20d6…,
   the same value as the other game repos (Chat 1 2026-12-31 18:20). Semgrep SAST failed at `rules.py verify` on every
   PR since the upstream change. Signed commit; the bot's unsigned branch commit does not enter.
