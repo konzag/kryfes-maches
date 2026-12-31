@@ -1499,7 +1499,7 @@ const PALETTE = {
     shadowA: .26, shadowLen: .7, vig: .34, grain: .08, leaf: ['#2f4f52', '#22393f', '#16262c'] },
 };
 const IDLE_LOOP = TAU / 2.2; // one breath of a standing hero (drawHero: sin(t * 2.2))
-const Paint = { mood: 'day', P: PALETTE.day, R: 2, max: 1, budget: 0, frame: 0, bakes: 0, bakeMs: 0, fallbacks: 0,
+const Paint = { mood: 'day', P: PALETTE.day, R: 2, max: 1, budget: 0, given: 0, frame: 0, bakes: 0, frameBakes: 0, bakeMs: 0, fallbacks: 0,
   chars: new Map(), builds: new Map(), player: '', fore: null, foreBuilds: 0, layers: {}, ema: 0, vigOn: true };
 const paintOn = () => !Settings.lowFx;
 function moodOf() { return Sky.dark > .5 ? 'night' : Sky.warm > .4 ? 'sunset' : 'day'; }
@@ -1543,8 +1543,10 @@ function castShadow(c, x, y, w, k) {
   c.fillStyle = `rgba(29,26,58,${(a * .6).toFixed(3)})`; ell(c, cx - w * .04, y, rx * .68, w * .1); c.fill();
 }
 function paintFrame() { // once per world frame: mood, bake budget, layer counters
-  // while frames are slow (over 20 ms on average) only every third frame may bake: a bake would drop the frame
-  Paint.frame++; Paint.budget = Paint.ema > 20 && Paint.frame % 3 ? 0 : Paint.max; Paint.layers = { chars: 0, builds: 0, fore: 0, post: 0, sparks: 0, bm: {} };
+  // while frames are slow (over 20 ms on average) only every third frame may bake: a bake would drop the frame. While
+  // the page opens (opening(), title only, first OPEN_MS) no frame bakes: the houses are baked in idle slots only
+  // (bakeSlot), so no title frame carries a bake as well as its drawing (KRYFES-OPEN-BAKE 2026-12-31)
+  Paint.frame++; Paint.budget = Paint.given = opening(performance.now()) ? 0 : Paint.ema > 20 && Paint.frame % 3 ? 0 : Paint.max; Paint.layers = { chars: 0, builds: 0, fore: 0, post: 0, sparks: 0, bm: {} };
   const m = moodOf(); if (m !== Paint.mood) { Paint.mood = m; Paint.P = PALETTE[m]; TreeArt.map.clear(); }
 }
 /* World sprites are baked at the explore camera's scale (the largest), capped, so a fight's zoom-out only copies them
@@ -1570,7 +1572,7 @@ function heroFrameOf(npc, t, mv, face, atk0, expr, pose) {
   return { fk: `${face}|${mv}|${ph}|${atk}|${expr || 'happy'}|${pose || ''}`, tq, mv, face, atk, expr, pose };
 }
 function bakeHeroFrame(L, set, f, R) {
-  Paint.budget--; Paint.bakes++; const b0 = performance.now();
+  Paint.budget--; Paint.frameBakes++; Paint.bakes++; const b0 = performance.now();
   const B = HERO_BOX, cnv = paintCanvas((B.x1 - B.x0) * R, (B.y1 - B.y0) * R), x = cnv.getContext('2d');
   x.setTransform(R, 0, 0, R, -B.x0 * R, -B.y0 * R); x.lineCap = 'round'; x.lineJoin = 'round';
   drawHero(x, L, { x: 0, y: 0, s: 1, face: f.face, t: f.tq, moving: f.mv, atk: f.atk, expr: f.expr, pose: f.pose, noShadow: true, noBob: true, noAura: true });
@@ -1671,6 +1673,13 @@ function bakeNext() { // the nearest house near the view without a sprite in the
   }
   return best;
 }
+/* An idle slot for the house bakes: requestIdleCallback where the browser has it; where it does not (Safari) a timer
+   with an 8 ms deadline (16 ms later, about one frame, while houses are left; else 50 ms), so the houses are still
+   baked between frames, within the opening. */
+function bakeSlot(f, ms) {
+  if (window.requestIdleCallback) return requestIdleCallback(f, ms ? { timeout: ms } : undefined);
+  return setTimeout(() => { const t0 = performance.now(); f({ didTimeout: false, timeRemaining: () => Math.max(0, 8 - (performance.now() - t0)) }); }, ms ? 16 : 50);
+}
 function bakeIdle(d) {
   let left = false;
   if (paintOn() && (G.mode === 'title' || G.mode === 'city') && !document.hidden) {
@@ -1678,13 +1687,13 @@ function bakeIdle(d) {
     if (b) do { bakeBuilding(b); b = bakeNext(); } while (b && d.timeRemaining() > 4);
     left = !!b;
   }
-  if (left) requestIdleCallback(bakeIdle, { timeout: 50 }); else setTimeout(() => requestIdleCallback(bakeIdle, { timeout: 50 }), 250);
+  if (left) bakeSlot(bakeIdle, 50); else setTimeout(() => bakeSlot(bakeIdle, 50), 250);
 }
 function paintBuilding(c, b) {
   if (!paintOn()) { drawBuilding(c, b); return; }
   let sp = Paint.builds.get(b);
   if (!sp || sp.mood !== Paint.mood) {
-    if (Paint.budget > 0) { Paint.budget--; sp = bakeBuilding(b); }
+    if (Paint.budget > 0) { Paint.budget--; Paint.frameBakes++; sp = bakeBuilding(b); }
     else if (!sp) { Paint.fallbacks++; drawBuilding(c, b); return; }
   }
   c.drawImage(sp.c, sp.x0, sp.y0, sp.w, sp.h); Paint.layers.builds++; Paint.layers.bm[sp.mood] = (Paint.layers.bm[sp.mood] || 0) + 1;
@@ -3718,7 +3727,7 @@ if (TEST) window.__kmDebug = () => ({
   // bakes so far (+ their ms), live fallbacks, what the last world frame drew per layer (post = the vignette, bm = the
   // moods of the houses it drew, sparks = sparkle sprites), how often
   // the leaf layer was painted
-  paint: { mood: Paint.mood, P: Paint.P, R: Paint.R, looks: [...Paint.chars.keys()], player: Paint.player,
+  paint: { mood: Paint.mood, P: Paint.P, R: Paint.R, max: Paint.max, given: Paint.given, frameBakes: Paint.frameBakes, open: opening(performance.now()), looks: [...Paint.chars.keys()], player: Paint.player,
     playerFrames: Paint.chars.has(Paint.player) ? Paint.chars.get(Paint.player).frames.size : 0,
     builds: Paint.builds.size, buildMoods: [...new Set([...Paint.builds.values()].map(b => b.mood))],
     bakes: Paint.bakes, bakeMs: Math.round(Paint.bakeMs), fallbacks: Paint.fallbacks, layers: Paint.layers, foreBuilds: Paint.foreBuilds, vigOn: Paint.vigOn },
@@ -3730,7 +3739,7 @@ function boot() {
   buildWorld(); heroInit(); spawnLife(); resize();
   showScreen('title');
   requestAnimationFrame(frame);
-  if (window.requestIdleCallback) requestIdleCallback(bakeIdle);
+  bakeSlot(bakeIdle);
 }
 boot();
 </script>
