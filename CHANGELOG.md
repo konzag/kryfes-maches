@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- KRYFES-OPEN-BAKE (games-hub Lighthouse phone budget, unchanged): while the page opens (`opening()`: title screen,
+  first 3 s) no animation frame bakes a sprite (`Paint.budget` 0); the houses are baked in idle slots only (`bakeIdle`).
+  A Playwright run with the CPU 4x slower showed the four title frames over 50 ms in the first 3 s each baking one
+  house inside the frame (9-36 ms on top of its drawing). `bakeSlot()` replaces the bare `requestIdleCallback` calls:
+  where the browser has none (Safari) a timer with an 8 ms deadline bakes them (before, only frames did there). After
+  the 3 s and in every other mode the budget is `Paint.max` as before. The look, the game and the save are unchanged.
+  Test: `tests/opening-bake.spec.ts` (no bake inside a frame while the page opens; without `requestIdleCallback` the
+  houses near the view are ready within the 3 s; the budget comes back after).
 - KRYFES-PERF-2 (same Lighthouse budget, unchanged): for the first 3 s after the page starts, the title screen draws
   every second animation frame (30 per second; `opening()` in `frame`). Every frame is a main-thread task that
   Lighthouse counts as blocking time; the town behind the title drifts slowly, so the look is the same. Later frames,
