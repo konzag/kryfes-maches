@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- ci(semgrep): pin `p/default` bd8d20d6 (upstream pack changed 29/12). `.semgrep/rules.lock`: 1106fd1b… → bd8d20d6…,
+  the same value as the other game repos (Chat 1 2026-12-31 18:20). Semgrep SAST failed at `rules.py verify` on every
+  PR since the upstream change. Signed commit; the bot's unsigned branch commit does not enter.
 - KRYFES-PERF-2 (same Lighthouse budget, unchanged): for the first 3 s after the page starts, the title screen draws
   every second animation frame (30 per second; `opening()` in `frame`). Every frame is a main-thread task that
   Lighthouse counts as blocking time; the town behind the title drifts slowly, so the look is the same. Later frames,
