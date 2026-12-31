@@ -1,12 +1,12 @@
 {
-  "_doc": "GAMES-GRAPHICS §4 frame-time gate (tests/frametime.spec.ts). Tablet project (1180x820, pixel ratio 2), CPU slowed down by the CDP rate below, 10 s of play in the city per variant (noon, by the lake and the promenade). 'reference' = test config gfx 'base' (the look before GAMES-GRAPHICS), 'candidate' = the default «🎨 Γραφικά: Αυτόματα» (tier Β with its automatic fall-back to tier Α on a slow device, asserted by the test). Both run in the same test on the same machine, interleaved in segments (ref, cand, cand, ref, ...), so the relative gate does not depend on which CI machine runs it.",
+  "_doc": "GAMES-GRAPHICS §4 frame-time gate (tests/frametime.spec.ts). Tablet project (1180x820, pixel ratio 2), CPU slowed down by the CDP rate below, 30 s of play in the city per variant (12 segments of 2.5 s each; 10 s in 4 segments until 2026-12-31, when the p95 of 90-180 frames rested on 5-9 values and 4 of 15 CI runs on PRs that did not touch the page went red) (noon, by the lake and the promenade). 'reference' = test config gfx 'base' (the look before GAMES-GRAPHICS), 'candidate' = the default «🎨 Γραφικά: Αυτόματα» (tier Β with its automatic fall-back to tier Α on a slow device, asserted by the test). Both run in the same test on the same machine, interleaved in segments (ref, cand, cand, ref, ...), so the relative gate does not depend on which CI machine runs it.",
   "cpuThrottle": 4,
-  "playMsPerVariant": 10000,
-  "segments": 4,
+  "playMsPerVariant": 30000,
+  "segments": 12,
   "p95MaxMs": 20,
   "maxGrowth": 0.1,
   "minFrameRatio": 0.8,
-  "_minFrameRatio": "candidate frames drawn in the 10 s >= reference frames x minFrameRatio: the frame callback time misses the drawing (raster) cost, the number of frames does not (tier Α first cut: 160 -> 84 in CI).",
+  "_minFrameRatio": "candidate frames drawn in the 30 s >= reference frames x minFrameRatio: the frame callback time misses the drawing (raster) cost, the number of frames does not (tier Α first cut: 160 -> 84 in CI).",
   "texturesMaxMs": 300,
   "absoluteGate": "only when the reference itself meets p95MaxMs on this machine; otherwise only the relative gate (candidate p95 <= reference p95 x (1 + maxGrowth))",
   "baseline": {
