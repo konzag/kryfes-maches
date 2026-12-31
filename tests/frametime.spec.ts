@@ -1,6 +1,6 @@
 // GAMES-GRAPHICS §4 (games-template docs/specs/GAMES-GRAPHICS.md): the frame-time gate, in CI on every PR.
 // Chromium, tablet project (1180x820, pixel ratio 2, touch), CPU slowed down 4x through CDP so the CI machine looks
-// like a mid tablet; 10 s of play in the city per variant (noon, walking by the promenade and the lake).
+// like a mid tablet; 30 s of play in the city per variant, in 12 segments (noon, walking by the promenade and the lake).
 // A test-only hook wraps requestAnimationFrame from an init script: the frame time is the main-thread time of one
 // frame callback (update + drawing), the same measure as tests/perf.spec.ts.
 // Two variants, interleaved in the same test (ABBA ABBA), so both run on the same machine under the same load:
